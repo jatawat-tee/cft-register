@@ -167,7 +167,7 @@ $('q').oninput=draw;
    - วางไฟล์นี้ใน Apps Script (ชื่อ Index.html): ใช้ google.script.run อัตโนมัติ
    - วางบน GitHub: ใส่ URL เว็บแอป (ลงท้าย /exec) ที่ SCRIPT_URL
    - ถ้ายังไม่ได้ตั้งค่า: แสดงโหมดตัวอย่าง */
-const SCRIPT_URL='PASTE_WEB_APP_URL_HERE';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbyn_uG_1bB4n0hIDkI0EsRDAW1Vt5vmxuw3hon9PlRJpaVJNd1rFhyu_LmhST7uQJsE/exec';
 const HAS_GS=typeof google!=='undefined'&&!!google.script&&!!google.script.run;
 const LIVE=HAS_GS||/^https:\/\/script\.google\.com\//.test(SCRIPT_URL);
 function lookup(code){return new Promise((ok,no)=>{
