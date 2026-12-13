@@ -186,8 +186,8 @@ function draw(){const q=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTM
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{st=b.dataset.s;document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 $('q').oninput=draw;
 /* ===== เชื่อมต่อข้อมูลจริง (LIFF + Apps Script) ===== */
-const LIFF_ID='2012456984-CBCg9dYz';
-const API_URL='https://script.google.com/macros/s/AKfycbyn_uG_1bB4n0hIDkI0EsRDAW1Vt5vmxuw3hon9PlRJpaVJNd1rFhyu_LmhST7uQJsE/exec';
+const LIFF_ID='ใส่ LIFF ID เดิม (ค่าเดียวกับ transcript.html ตัวก่อนหน้า)';
+const API_URL='ใส่ URL Web App เดิม ลงท้าย /exec (ค่าเดียวกับ transcript.html ตัวก่อนหน้า)';
 const REGISTER_URL='https://liff.line.me/2012456984-RGi9YPD7';
 let token='',upd='',ready=false;
 const ERR={NOT_LINE:'ตรวจสอบบัญชี LINE ไม่ได้ กรุณาเปิดหน้านี้จากเมนูใน LINE OA',
