@@ -234,7 +234,7 @@ const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerr
 const secH=(M,gs)=>M.cardsTop+gs.reduce((a,g)=>a+M.gTitleH+g[1].length*M.rowH,0)+(gs.length-1)*M.gGap+M.botPad;
 async function makeImage(){
  try{await Promise.all([['400','IBM Plex Sans Thai'],['500','IBM Plex Sans Thai'],['600','IBM Plex Sans Thai'],['700','IBM Plex Sans Thai'],['italic 500','IBM Plex Sans Thai']].map(([w,f])=>document.fonts.load(w+' 24px "'+f+'"')))}catch(_){}
- const D=courses(),eds=D===EDS,S=1.5,W0=1622;
+ const D=courses(),eds=D===EDS,S=3,W0=1622;
  const Fd='"IBM Plex Sans Thai",system-ui,sans-serif',Fb=Fd;
  /* สีตามรูปต้นแบบ */
  const HC='#6B1D2D',INK='#312927',BODY='#FEFDF9',CARD='#ECE7E3',PANEL='#EDE8E4',GCARD='#FFFEFA',BURG='#641A2A',LAB='#B4B3B2',PINK='#CBB6B8';
