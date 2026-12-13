@@ -167,7 +167,7 @@ const SEC_TITLE={'HEAD FUNCTION':'HEAD BY FUNCTION'};
 const cnt=rows=>rows.filter(x=>x[2]).length+'/'+rows.length;
 function head(){const D=courses();
  const V=v=>v||'-';$('nm').textContent=((emp.prefix?emp.prefix+' ':'')+emp.name);$('ec').textContent=V(emp.code);$('nk').textContent=V(emp.nick);$('br').textContent=V(emp.branch);$('ps').textContent=V(emp.pos);$('jg').textContent=V(emp.jg);$('sd').textContent=V(emp.start);$('tn').textContent=V(emp.tenure);
- $('bot').innerHTML=D.map(([t,gs])=>{const nm=SEC_TITLE[t]||t,all=gs.flatMap(g=>g[1]),tot=all.length,ps=all.filter(x=>x[2]).length,pc=tot?Math.round(ps*100/tot):0;
+ $('bot').innerHTML=D.filter(([t,gs])=>gs.some(g=>g[1].length)).map(([t,gs])=>{const nm=SEC_TITLE[t]||t,all=gs.flatMap(g=>g[1]),tot=all.length,ps=all.filter(x=>x[2]).length,pc=tot?Math.round(ps*100/tot):0;
   return '<div class="ssec"><h2>'+nm+'</h2><div class="nums">'
    +'<div class="n t"><b>'+tot+'</b><span>TOTAL</span></div>'
    +'<div class="n p"><b>'+ps+'</b><span>✅ PASS</span></div>'
