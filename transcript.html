@@ -177,24 +177,44 @@ function applyOverride(base,ov){
  const D=base.map(([sec,gs])=>[sec,gs.map(([t,rows])=>[t,rows.map(r=>[r[0],r[1],0])])]);
  const each=f=>D.forEach(s=>s[1].forEach(f));
  const find=id=>{let hit=null;each(g=>g[1].forEach((r,i)=>{if(!hit&&U(r[0])===U(id))hit=[g,i]}));return hit};
- /* หลักสูตรเฉพาะสาขา EDS (รหัสขึ้นต้น CEDS หรือชื่อมี "Only EDS") ไม่แสดงในสาขาทั่วไป */
+ /* หลักสูตรเฉพาะสาขา EDS (รหัสขึ้นต้น CEDS หรือชื่อมี "Only EDS") */
  const edsOnly=o=>/^CEDS/i.test(o.id)||/only\s*eds/i.test(o.name||'');
- /* Category ในชีต -> หัวข้อใหญ่บนหน้าเว็บ */
- const secOf=cat=>{const c=U(cat);
-  const key=/BASIC/.test(c)?'BASIC SKILLS':/SPECIAL/.test(c)?'SPECIAL SKILLS':/HEAD/.test(c)?'HEAD FUNCTION':/MANAGEMENT/.test(c)?'MANAGEMENT SKILLS':/LEADER|PSC/.test(c)?'LEADERSHIP PROGRAM (PSC)':'';
-  let s=D.find(x=>x[0]===key);if(!s&&key){s=[key,[]];D.push(s)}return s||D[D.length-1]};
- /* หาหมวดตามชื่อ Group ถ้าไม่มี สร้างหมวดใหม่ใต้หัวข้อตาม Category */
- const groupOf=(name,cat)=>{let tg=null;each(g=>{if(!tg&&U(g[0])===U(name))tg=g});
-  if(!tg){tg=[name,[]];secOf(cat)[1].push(tg)}return tg};
- (ov||[]).forEach(o=>{
-  if(!eds&&edsOnly(o)){const h=find(o.id);if(h)h[0][1].splice(h[1],1);return}
-  if(o.a==='HIDE'){each(g=>{g[1]=g[1].filter(r=>U(r[0])!==U(o.id))})}
-  else if(o.a==='EDIT'){const h=find(o.id);if(!h)return;const row=h[0][1][h[1]];if(o.name)row[1]=o.name;
-   if(o.group&&U(h[0][0])!==U(o.group)){h[0][1].splice(h[1],1);groupOf(o.group,o.cat)[1].push(row)}}
-  else if(o.a==='ADD'&&o.name){const h=find(o.id);
-   if(h){if(o.group&&U(h[0][0])!==U(o.group)){const row=h[0][1].splice(h[1],1)[0];groupOf(o.group,o.cat)[1].push(row)}}
-   else if(o.group)groupOf(o.group,o.cat)[1].push([o.id,o.name,0])}
+ const rows=(ov||[]).filter(o=>o.id);
+ /* ===== สาขา EDS: คงโครงสร้างเดิม ใช้แค่ HIDE (ซ่อน) และ EDIT (แก้ชื่อ) ===== */
+ if(eds){
+  rows.forEach(o=>{
+   if(o.a==='HIDE')each(g=>{g[1]=g[1].filter(r=>U(r[0])!==U(o.id))});
+   else if(o.a==='EDIT'&&o.name){const h=find(o.id);if(h)h[0][1][h[1]][1]=o.name}
+  });
+  return D.map(([s,gs])=>[s,gs.filter(g=>g[1].length)]).filter(s=>s[1].length);
+ }
+ /* ===== สาขาทั่วไป: ใช้ลำดับแถวในชีต COURSE_OVERRIDE เป็นลำดับบนหน้าเว็บ ===== */
+ /* Category / Group ในชีต -> หัวข้อใหญ่ */
+ const secKey=(cat,grp)=>{const c=U(cat),g=U(grp);
+  return /PSC/.test(g)||/LEADER|FUNCTIONAL|GENERAL/.test(c)?'LEADERSHIP PROGRAM (PSC)':/BASIC/.test(c)?'BASIC SKILLS':/SPECIAL/.test(c)?'SPECIAL SKILLS':/HEAD/.test(c)?'HEAD FUNCTION':/MANAGEMENT/.test(c)?'MANAGEMENT SKILLS':''};
+ const secByKey=key=>{let s=D.find(x=>x[0]===key);if(!s&&key){s=[key,[]];D.push(s)}return s};
+ const inSec=(s,name)=>s?s[1].find(g=>U(g[0])===U(name)):null;
+ /* หาหมวด: ในหัวข้อตาม Category ก่อน (กันชื่อซ้ำ เช่น Box Office มีทั้ง BASIC และ HEAD) -> หัวข้อไหนก็ได้ที่มีชื่อนี้ -> สร้างใหม่ใต้หัวข้อตาม Category */
+ const groupOf=o=>{const key=secKey(o.cat,o.group),s0=key?secByKey(key):null;
+  let g=inSec(s0,o.group);if(g)return g;
+  D.forEach(s=>{if(!g)g=inSec(s,o.group)});if(g)return g;
+  g=[o.group,[]];(s0||D[D.length-1])[1].push(g);return g};
+ const gRank=new Map(),cRank=new Map();let n=0;
+ rows.forEach(o=>{
+  if(edsOnly(o)){const h=find(o.id);if(h)h[0][1].splice(h[1],1);return}
+  if(o.a!=='ADD'&&o.a!=='EDIT')return;
+  n++;const h=find(o.id);let row;
+  if(h){row=h[0][1][h[1]];if(o.name)row[1]=o.name;
+   if(o.group){const tg=groupOf(o);if(tg!==h[0]){h[0][1].splice(h[1],1);tg[1].push(row)}if(!gRank.has(tg))gRank.set(tg,n)}
+   else if(!gRank.has(h[0]))gRank.set(h[0],n)}
+  else if(o.a==='ADD'&&o.name&&o.group){row=[o.id,o.name,0];const tg=groupOf(o);tg[1].push(row);if(!gRank.has(tg))gRank.set(tg,n)}
+  if(row)cRank.set(row,n);
  });
+ rows.forEach(o=>{if(o.a==='HIDE')each(g=>{g[1]=g[1].filter(r=>U(r[0])!==U(o.id))})});
+ /* เรียงหมวดและหลักสูตรตามลำดับที่ปรากฏในชีต — ที่ไม่มีในชีตคงตำแหน่งเดิมไว้ต่อท้าย */
+ const BIG=1e6;
+ D.forEach(s=>{s[1]=s[1].map((g,i)=>[g,gRank.has(g)?gRank.get(g):BIG+i]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);
+  s[1].forEach(g=>{g[1]=g[1].map((r,i)=>[r,cRank.has(r)?cRank.get(r):BIG+i]).sort((p,q)=>p[1]-q[1]).map(p=>p[0])})});
  return D.map(([s,gs])=>[s,gs.filter(g=>g[1].length)]).filter(s=>s[1].length);
 }
 
