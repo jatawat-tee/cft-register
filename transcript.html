@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cinema Transcript</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--velvet:#6B1D2E;--wall:#EDE8E3;--ticket:#FFFDF9;--ink:#2A1F22;--muted:#7A6B6F;--line:#E3DAD3;--pass:#1F7A4D;--fail:#B3261E;--passbg:#E6F3EC;--failbg:#FBE9E7;--field:#fff;--seg:#E2DAD3;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -242,7 +242,7 @@ const MH=scaleM(MG,EDS_R);
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const secH=(M,gs)=>M.cardsTop+gs.reduce((a,g)=>a+M.gTitleH+g[1].length*M.rowH,0)+(gs.length-1)*M.gGap+M.botPad;
 async function makeImage(){
- try{await Promise.all([['400','IBM Plex Sans Thai'],['500','IBM Plex Sans Thai'],['600','IBM Plex Sans Thai'],['700','IBM Plex Sans Thai'],['italic 500','IBM Plex Sans Thai']].map(([w,f])=>document.fonts.load(w+' 24px "'+f+'"')))}catch(_){}
+ try{await Promise.all([['300','IBM Plex Sans Thai'],['400','IBM Plex Sans Thai'],['500','IBM Plex Sans Thai'],['600','IBM Plex Sans Thai'],['700','IBM Plex Sans Thai'],['italic 500','IBM Plex Sans Thai']].map(([w,f])=>document.fonts.load(w+' 24px "'+f+'"')))}catch(_){}
  const D=courses(),eds=D===EDS,S=1.5,W0=1622;
  const Fd='"IBM Plex Sans Thai",system-ui,sans-serif',Fb=Fd;
  /* OPEN DOCUMENT: วันเวลา ณ ตอนที่สร้างรูปนี้ (เครื่องผู้ใช้) */
@@ -304,7 +304,7 @@ async function makeImage(){
  }else{
   cols.forEach((col,ci)=>{let y=833;tops[ci]=[];col.forEach(s=>{tops[ci].push(y);y+=secH(MG,s[1])+34});y-=34;maxB=Math.max(maxB,y)});
  }
- /* ส่วน "FUNCTIONAL KNOWLEDGE UPDATE / OPEN DOCUMENT" ปักอยู่ซ้ายสุด ใต้คอลัมน์ที่ยาวที่สุดเสมอ (สูตรจากรูปต้นแบบ) */
+ /* ส่วน "DATA UPDATE / OPEN DOCUMENT" ปักอยู่ซ้ายสุด ใต้คอลัมน์ที่ยาวที่สุดเสมอ (สูตรจากรูปต้นแบบ) */
  const ufs=cal('OPEN DOCUMENT',700,300,Fd);
  x.font='700 '+ufs+'px '+Fd;
  const uAsc=x.measureText('M').actualBoundingBoxAscent||ufs*0.72;
@@ -336,13 +336,15 @@ async function makeImage(){
   const X=[66,572,1078];
   cols.forEach((col,ci)=>col.forEach((s,i)=>drawSec(X[ci],tops[ci][i],477,FG,IMG_TITLE[s[0]]||s[0],s[1])));
  }
- /* "FUNCTIONAL KNOWLEDGE UPDATE" (วันที่ไฟล์ข้อมูลอัปเดตล่าสุด) + "OPEN DOCUMENT" (วันเวลาที่เปิดลิงก์/สร้างรูปนี้) — ซ้ายสุด เหนือแถบท้ายกระดาษ */
- T('FUNCTIONAL KNOWLEDGE UPDATE',66,uLine1Base,ufs,700,GRAY2,'left','',Fd);
- let wv=x.measureText('FUNCTIONAL KNOWLEDGE UPDATE ').width;
- T(upd,66+wv,uLine1Base,ufs,800,VALC,'left','',Fd);
- T('OPEN DOCUMENT',66,uLine2Base,ufs,700,GRAY2,'left','',Fd);
- wv=x.measureText('OPEN DOCUMENT ').width;
- T(openedAt,66+wv,uLine2Base,ufs,800,VALC,'left','',Fd);
+ /* "DATA UPDATE" (วันที่ไฟล์ข้อมูลอัปเดตล่าสุด) + "OPEN DOCUMENT" (วันเวลาที่เปิดลิงก์/สร้างรูปนี้) — ซ้ายสุด เหนือแถบท้ายกระดาษ */
+ /* หัวข้อ: ตัวเล็กกว่าและบาง / ค่า: ตัวหนา ขนาดเท่ากันทั้ง 2 แถว — ข้อความหัวข้อแก้ได้ที่ U_LAB1 / U_LAB2 */
+ const U_LAB1='FUNCTIONAL KNOWLEDGE',U_LAB2='OPEN DOCUMENT',lfs=ufs*0.72,LGAP=ufs*0.4;
+ x.font='300 '+lfs+'px '+Fd;
+ const lw=Math.max(x.measureText(U_LAB1).width,x.measureText(U_LAB2).width);
+ T(U_LAB1,66,uLine1Base,lfs,300,GRAY2,'left','',Fd);
+ T(upd,66+lw+LGAP,uLine1Base,ufs,700,VALC,'left','',Fd);
+ T(U_LAB2,66,uLine2Base,lfs,300,GRAY2,'left','',Fd);
+ T(openedAt,66+lw+LGAP,uLine2Base,ufs,700,VALC,'left','',Fd);
  /* ท้ายกระดาษ */
  x.fillStyle=HC;x.fillRect(0,foot,W0,58);const ff=cal('Cinema Functional Training',500,381,Fd);T('Cinema Functional Training',65,foot+38,ff,500,'#FFFFFF','left','',Fd);
  if(eds)T('EDS ONLY',1555,foot+38,cal('EDS ONLY',600,148,Fd),600,'#FFFFFF','right','',Fd);
