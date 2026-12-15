@@ -234,20 +234,27 @@ const IMG_TITLE={'HEAD FUNCTION':'HEAD BY FUNCTION'};
 /* ตำแหน่ง/ระยะห่าง (หน่วยเทียบกับกระดาษกว้าง 1622) วัดจากรูปต้นแบบ — ขนาดตัวอักษรคำนวณตอนวาดให้กว้างเท่าต้นแบบ */
 const MG={pr:18,tbx:24,tby:20,tbw:4,tbh:34,ttx:14,tbase:54,bpad:24,bgap:18,boxTop:79,boxH:88,br:14,bl:2.2,numBase:56,labBase:77,barTop:189,barH:8,pctBase:222,cardsTop:240,cin:20,cr:10,sh:6,gTitleH:26,gTitleBase:17.5,gpx:13,lin:4,lh:1,rowH:20.3,codeX:14,codePad:7,codeH:14,nameX:88,nameGap:8,pillW:65,pillH:14,gGap:9,botPad:20};
 const ME={pr:40,tbx:25,tby:18,tbw:8,tbh:70,ttx:22,tbase:77,bpad:71,bgap:56,boxTop:118,boxH:147,br:26,bl:4,numBase:92,labBase:131,barTop:300,barH:13,pctBase:367,cardsTop:400,cin:61,cr:28,sh:18,gTitleH:82,gTitleBase:54,gpx:42,lin:6,lh:2.5,rowH:63.5,codeX:41,codePad:20,codeH:46,nameX:276,nameGap:20,pillW:206,pillH:46,gGap:27,botPad:48};
+/* สาขา EDS (12/2026): 2 คอลัมน์ — ซ้าย BASIC SKILLS เต็มคอลัมน์, ขวา SPECIAL SKILLS ต่อด้วย MANAGEMENT SKILLS
+   ใช้สไตล์การ์ดเดียวกับ MG แต่ขยายสัดส่วนขึ้นให้พอดีคอลัมน์กว้างขึ้น (EDS_GAP คั่นกลาง 2 คอลัมน์) */
+const EDS_GAP=45,EDS_COLW=(1489-EDS_GAP)/2,EDS_R=EDS_COLW/477,EDS_SECGAP=34*EDS_R;
+const scaleM=(M,r)=>Object.fromEntries(Object.entries(M).map(([k,v])=>[k,v*r]));
+const MH=scaleM(MG,EDS_R);
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const secH=(M,gs)=>M.cardsTop+gs.reduce((a,g)=>a+M.gTitleH+g[1].length*M.rowH,0)+(gs.length-1)*M.gGap+M.botPad;
 async function makeImage(){
  try{await Promise.all([['400','IBM Plex Sans Thai'],['500','IBM Plex Sans Thai'],['600','IBM Plex Sans Thai'],['700','IBM Plex Sans Thai'],['italic 500','IBM Plex Sans Thai']].map(([w,f])=>document.fonts.load(w+' 24px "'+f+'"')))}catch(_){}
  const D=courses(),eds=D===EDS,S=1.5,W0=1622;
  const Fd='"IBM Plex Sans Thai",system-ui,sans-serif',Fb=Fd;
+ /* OPEN DOCUMENT: วันเวลา ณ ตอนที่สร้างรูปนี้ (เครื่องผู้ใช้) */
+ const pad2=n=>String(n).padStart(2,'0'),now=new Date();
+ const openedAt=pad2(now.getDate())+'/'+pad2(now.getMonth()+1)+'/'+now.getFullYear()+' '+pad2(now.getHours())+':'+pad2(now.getMinutes());
  /* สีตามรูปต้นแบบ */
- const HC='#6B1D2D',INK='#312927',BODY='#FEFDF9',CARD='#ECE7E3',PANEL='#EDE8E4',GCARD='#FFFEFA',BURG='#641A2A',LAB='#B4B3B2',PINK='#CBB6B8';
+ const HC='#6B1D2D',INK='#312927',BODY='#FEFDF9',CARD='#ECE7E3',PANEL='#EDE8E4',GCARD='#FFFEFA',BURG='#641A2A',LAB='#B4B3B2',GRAY2='#999795',VALC='#58172B';
  const logo=eds?null:await loadImg(LOGO);
  const cols=IMG_COLS.map(c=>c.map(n=>D.find(s=>s[0]===n)).filter(Boolean));
- let foot,tops=[],maxB=0;
- if(eds){foot=Math.max(2236,833+secH(ME,D[0][1])+165)}
- else{cols.forEach((col,ci)=>{let y=833;tops[ci]=[];col.forEach(s=>{tops[ci].push(y);y+=secH(MG,s[1])+34});y-=34;if(ci===2&&col.length)y+=33+112;maxB=Math.max(maxB,y)});foot=Math.max(2236,maxB+56)}
- const H0=foot+58,c=document.createElement('canvas');c.width=Math.round(W0*S);c.height=Math.round(H0*S);
+ /* กระดาษสร้างเป็น 2 รอบ: รอบแรกใช้ความสูงชั่วคราวแค่ "วัดขนาด" (คำนวณฟอนต์/ความสูงเนื้อหาจริง),
+    รอบสองค่อย resize เป็นความสูงจริงแล้ววาดทับใหม่ทั้งหมด — เพราะต้องรู้ความสูงเนื้อหาก่อนจึงจะกำหนดความสูงกระดาษได้ */
+ const c=document.createElement('canvas');c.width=Math.round(W0*S);c.height=Math.round(3000*S);
  const x=c.getContext('2d');x.setTransform(S,0,0,S,0,0);
  const rr=(a,b,w,h,r)=>{r=Math.min(r,w/2,h/2);x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
  const T=(t,a,b,s,w,col,al,st,fam)=>{x.font=(st||'')+w+' '+s+'px '+(fam||Fb);x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,a,b)};
@@ -259,9 +266,9 @@ async function makeImage(){
   if(ok){x.fillStyle='#22A45D';rr(sx,cy-ic/2,ic,ic,ic*.2);x.fill();x.strokeStyle='#fff';x.lineWidth=ic*.17;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(sx+ic*.22,cy+ic*.03);x.lineTo(sx+ic*.43,cy+ic*.25);x.lineTo(sx+ic*.78,cy-ic*.2);x.stroke()}
   else{x.strokeStyle='#E11D1D';x.lineWidth=ic*.2;x.lineCap='round';x.beginPath();x.moveTo(sx+ic*.14,cy-ic*.36);x.lineTo(sx+ic*.86,cy+ic*.36);x.moveTo(sx+ic*.86,cy-ic*.36);x.lineTo(sx+ic*.14,cy+ic*.36);x.stroke()}
   T(t,sx+ic+gap,cy+fs*.35,fs,700,ok?'#1B9A4A':'#C03035')};
- /* ขนาดตัวอักษรของกล่องหลักสูตร (ปรับตามต้นแบบ 2 ขนาด) */
+ /* ขนาดตัวอักษรของกล่องหลักสูตร (ปรับตามต้นแบบ 2 ขนาด + EDS ที่ย่อสัดส่วนลงมา 2 คอลัมน์) */
  const FG=Object.assign({},MG,{tFont:cal('BASIC SKILLS',800,276,Fd),numFont:cal('28',800,72,Fd),labFont:cal('NOT PASS',700,95,Fd),pctFont:cal('ผ่านแล้ว 96.42% ของหลักสูตรทั้งหมด',500,190,Fb),gTitleFont:cal('Orientation',700,63,Fb),gCountFont:cal('2/2',600,18,Fb),codeFont:cal('CB0001',600,29,Fb),nameFont:cal('Box Office Service',400,83,Fb),pillFont:cal('NOT PASS',700,37,Fb)});
- const FE=Object.assign({},ME,{tFont:cal('BASIC SKILLS',800,460,Fd),numFont:cal('6',800,57,Fd),labFont:cal('NOT PASS',700,160,Fd),pctFont:cal('ผ่านแล้ว 00.00% ของหลักสูตรทั้งหมด',600,480,Fb),gTitleFont:cal('Orientation',700,197,Fb),gCountFont:cal('0/1',600,53,Fb),codeFont:cal('CEDS0001',600,122,Fb),nameFont:cal('Embassy Orientation (Only EDS)',400,452,Fb),pillFont:cal('NOT PASS',700,115,Fb)});
+ const FH=Object.assign({},MH,{tFont:cal('BASIC SKILLS',800,276*EDS_R,Fd),numFont:cal('28',800,72*EDS_R,Fd),labFont:cal('NOT PASS',700,95*EDS_R,Fd),pctFont:cal('ผ่านแล้ว 96.42% ของหลักสูตรทั้งหมด',500,190*EDS_R,Fb),gTitleFont:cal('Orientation',700,63*EDS_R,Fb),gCountFont:cal('2/2',600,18*EDS_R,Fb),codeFont:cal('CB0001',600,29*EDS_R,Fb),nameFont:cal('Box Office Service',400,83*EDS_R,Fb),pillFont:cal('NOT PASS',700,37*EDS_R,Fb)});
  function drawSec(px,py,w,M,title,gs){
   const all=gs.flatMap(g=>g[1]),tot=all.length,ps=all.filter(r=>r[2]).length,pc=tot?ps*100/tot:0;
   x.fillStyle=PANEL;rr(px,py,w,secH(M,gs),M.pr);x.fill();
@@ -273,7 +280,7 @@ async function makeImage(){
    T(String(n),bx+bw/2,by+M.numBase,M.numFont,800,tc,'center','',Fd);T(l,bx+bw/2,by+M.labBase,M.labFont,700,tc,'center','',Fd)});
   const b0=px+M.bpad,bl=w-2*M.bpad,ty=py+M.barTop;
   x.fillStyle='#B6B6B6';rr(b0,ty,bl,M.barH,M.barH/2);x.fill();x.fillStyle='#1F7649';rr(b0,ty,Math.max(M.barH,bl*pc/100),M.barH,M.barH/2);x.fill();
-  T('ผ่านแล้ว '+pc.toFixed(2)+'% ของหลักสูตรทั้งหมด',b0+bl,py+M.pctBase,M.pctFont,M===FE?600:500,'#9F9D9B','right');
+  T('ผ่านแล้ว '+pc.toFixed(2)+'% ของหลักสูตรทั้งหมด',b0+bl,py+M.pctBase,M.pctFont,M===FH?600:500,'#9F9D9B','right');
   let cy=py+M.cardsTop;const cx=px+M.cin,cw=w-2*M.cin;
   gs.forEach(([t,rows])=>{
    const ch=M.gTitleH+rows.length*M.rowH;
@@ -287,6 +294,24 @@ async function makeImage(){
     status(pxs,mid-M.pillH/2,M.pillW,M.pillH,ok,M.pillFont);
     if(i<rows.length-1){x.fillStyle='#F0E9E6';x.fillRect(cx+M.lin,ry+M.rowH-M.lh/2,cw-2*M.lin,M.lh)}});
    cy+=ch+M.gGap})}
+ /* ความสูงเนื้อหา: ซ้าย/ขวาของ EDS (2 คอลัมน์) หรือ 3 คอลัมน์ของสาขาทั่วไป */
+ let tops=[],maxB=0;
+ const secBasic=eds&&D.find(s=>s[0]==='BASIC SKILLS'),secSpecial=eds&&D.find(s=>s[0]==='SPECIAL SKILLS'),secMgmt=eds&&D.find(s=>s[0]==='MANAGEMENT SKILLS');
+ const edsRightX=66+EDS_COLW+EDS_GAP;
+ if(eds){
+  const leftH=secH(FH,secBasic[1]),rightH=(secSpecial?secH(FH,secSpecial[1])+EDS_SECGAP:0)+(secMgmt?secH(FH,secMgmt[1]):0);
+  maxB=833+Math.max(leftH,rightH);
+ }else{
+  cols.forEach((col,ci)=>{let y=833;tops[ci]=[];col.forEach(s=>{tops[ci].push(y);y+=secH(MG,s[1])+34});y-=34;maxB=Math.max(maxB,y)});
+ }
+ /* ส่วน "DATA UPDATE / OPEN DOCUMENT" ปักอยู่ซ้ายสุด ใต้คอลัมน์ที่ยาวที่สุดเสมอ (สูตรจากรูปต้นแบบ) */
+ const ufs=cal('OPEN DOCUMENT',700,300,Fd);
+ x.font='700 '+ufs+'px '+Fd;
+ const uAsc=x.measureText('M').actualBoundingBoxAscent||ufs*0.72;
+ const uLine1Top=maxB+33,uLine1Base=uLine1Top+uAsc,uLine2Top=uLine1Top+46,uLine2Base=uLine2Top+uAsc;
+ const foot=Math.max(2236,uLine2Base+25),H0=foot+58;
+ /* ได้ความสูงจริงแล้ว — resize กระดาษเป็นขนาดจริง (ล้างของที่วัดไว้ทิ้ง ยังไม่มีอะไรถูกวาดจริง) */
+ c.height=Math.round(H0*S);x.setTransform(S,0,0,S,0,0);
  /* พื้นหลัง + หัวกระดาษ */
  x.fillStyle=BODY;x.fillRect(0,0,W0,H0);x.fillStyle=HC;x.fillRect(0,0,W0,366);
  let tx=80;if(logo){x.drawImage(logo,78,58,185*logo.width/logo.height,185);tx=230}
@@ -302,18 +327,22 @@ async function makeImage(){
  pill(108,575,445,68,'ตำแหน่ง',133,emp.pos,300,vf);pill(582,575,395,68,'JOB GRADE',606,emp.jg,818,vf);pill(1006,575,505,68,'อายุงาน',1030,emp.tenure,1166,vf);
  pill(108,670,1403,69,'สาขา',133,emp.branch,215,bf);
  /* เนื้อหา */
- const dt='ณ วันที่ '+upd;
  if(eds){
-  const s=D[0],ph=secH(FE,s[1]);drawSec(66,833,1489,FE,s[0],s[1]);
-  const uf=cal('อัพเดทข้อมูล ณ วันที่ 12 ธันวาคม 2026',600,640,Fd);x.font='700 '+uf+'px '+Fd;const a=x.measureText('อัพเดทข้อมูล').width;x.font='500 '+uf+'px '+Fd;const b=x.measureText(' '+dt).width,sx=W0/2-(a+b)/2;
-  T('อัพเดทข้อมูล',sx,833+ph+71,uf,700,PINK,'left','',Fd);T(' '+dt,sx+a,833+ph+71,uf,500,PINK,'left','',Fd);
+  drawSec(66,833,EDS_COLW,FH,secBasic[0],secBasic[1]);
+  let ry=833;
+  if(secSpecial){drawSec(edsRightX,ry,EDS_COLW,FH,secSpecial[0],secSpecial[1]);ry+=secH(FH,secSpecial[1])+EDS_SECGAP}
+  if(secMgmt){drawSec(edsRightX,ry,EDS_COLW,FH,secMgmt[0],secMgmt[1])}
  }else{
   const X=[66,572,1078];
   cols.forEach((col,ci)=>col.forEach((s,i)=>drawSec(X[ci],tops[ci][i],477,FG,IMG_TITLE[s[0]]||s[0],s[1])));
-  if(cols[2].length){const last=cols[2].length-1,uy=tops[2][last]+secH(FG,cols[2][last][1])+33,uf=cal('อัพเดทข้อมูล',700,160,Fd);
-   x.fillStyle='#F8F5F1';rr(1078,uy,477,112,56);x.fill();
-   T('อัพเดทข้อมูล',1316.5,uy+50,uf,700,PINK,'center','',Fd);TF(dt,1316.5,uy+97,430,uf,500,PINK,'center','',Fd)}
  }
+ /* "DATA UPDATE" (วันที่ไฟล์ข้อมูลอัปเดตล่าสุด) + "OPEN DOCUMENT" (วันเวลาที่เปิดลิงก์/สร้างรูปนี้) — ซ้ายสุด เหนือแถบท้ายกระดาษ */
+ T('DATA UPDATE',66,uLine1Base,ufs,700,GRAY2,'left','',Fd);
+ let wv=x.measureText('DATA UPDATE ').width;
+ T(upd,66+wv,uLine1Base,ufs,800,VALC,'left','',Fd);
+ T('OPEN DOCUMENT',66,uLine2Base,ufs,700,GRAY2,'left','',Fd);
+ wv=x.measureText('OPEN DOCUMENT ').width;
+ T(openedAt,66+wv,uLine2Base,ufs,800,VALC,'left','',Fd);
  /* ท้ายกระดาษ */
  x.fillStyle=HC;x.fillRect(0,foot,W0,58);const ff=cal('Cinema Functional Training',500,381,Fd);T('Cinema Functional Training',65,foot+38,ff,500,'#FFFFFF','left','',Fd);
  if(eds)T('EDS ONLY',1555,foot+38,cal('EDS ONLY',600,148,Fd),600,'#FFFFFF','right','',Fd);
