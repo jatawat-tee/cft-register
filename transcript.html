@@ -304,7 +304,7 @@ async function makeImage(){
  }else{
   cols.forEach((col,ci)=>{let y=833;tops[ci]=[];col.forEach(s=>{tops[ci].push(y);y+=secH(MG,s[1])+34});y-=34;maxB=Math.max(maxB,y)});
  }
- /* ส่วน "DATA UPDATE / OPEN DOCUMENT" ปักอยู่ซ้ายสุด ใต้คอลัมน์ที่ยาวที่สุดเสมอ (สูตรจากรูปต้นแบบ) */
+ /* ส่วน "FUNCTIONAL KNOWLEDGE UPDATE / OPEN DOCUMENT" ปักอยู่ซ้ายสุด ใต้คอลัมน์ที่ยาวที่สุดเสมอ (สูตรจากรูปต้นแบบ) */
  const ufs=cal('OPEN DOCUMENT',700,300,Fd);
  x.font='700 '+ufs+'px '+Fd;
  const uAsc=x.measureText('M').actualBoundingBoxAscent||ufs*0.72;
@@ -336,9 +336,9 @@ async function makeImage(){
   const X=[66,572,1078];
   cols.forEach((col,ci)=>col.forEach((s,i)=>drawSec(X[ci],tops[ci][i],477,FG,IMG_TITLE[s[0]]||s[0],s[1])));
  }
- /* "DATA UPDATE" (วันที่ไฟล์ข้อมูลอัปเดตล่าสุด) + "OPEN DOCUMENT" (วันเวลาที่เปิดลิงก์/สร้างรูปนี้) — ซ้ายสุด เหนือแถบท้ายกระดาษ */
- T('DATA UPDATE',66,uLine1Base,ufs,700,GRAY2,'left','',Fd);
- let wv=x.measureText('DATA UPDATE ').width;
+ /* "FUNCTIONAL KNOWLEDGE UPDATE" (วันที่ไฟล์ข้อมูลอัปเดตล่าสุด) + "OPEN DOCUMENT" (วันเวลาที่เปิดลิงก์/สร้างรูปนี้) — ซ้ายสุด เหนือแถบท้ายกระดาษ */
+ T('FUNCTIONAL KNOWLEDGE UPDATE',66,uLine1Base,ufs,700,GRAY2,'left','',Fd);
+ let wv=x.measureText('FUNCTIONAL KNOWLEDGE UPDATE ').width;
  T(upd,66+wv,uLine1Base,ufs,800,VALC,'left','',Fd);
  T('OPEN DOCUMENT',66,uLine2Base,ufs,700,GRAY2,'left','',Fd);
  wv=x.measureText('OPEN DOCUMENT ').width;
