@@ -173,16 +173,31 @@ const courses=()=>CUR||baseCourses();
    หมวดย่อยหรือหัวข้อที่ไม่เหลือหลักสูตรจะถูกซ่อนทั้งก้อน */
 function applyOverride(base,ov){
  const U=v=>String(v||'').trim().toUpperCase();
+ const eds=isEDS();
  const D=base.map(([sec,gs])=>[sec,gs.map(([t,rows])=>[t,rows.map(r=>[r[0],r[1],0])])]);
  const each=f=>D.forEach(s=>s[1].forEach(f));
- const has=id=>D.some(s=>s[1].some(g=>g[1].some(r=>U(r[0])===U(id))));
+ const find=id=>{let hit=null;each(g=>g[1].forEach((r,i)=>{if(!hit&&U(r[0])===U(id))hit=[g,i]}));return hit};
+ /* หลักสูตรเฉพาะสาขา EDS (รหัสขึ้นต้น CEDS หรือชื่อมี "Only EDS") ไม่แสดงในสาขาทั่วไป */
+ const edsOnly=o=>/^CEDS/i.test(o.id)||/only\s*eds/i.test(o.name||'');
+ /* Category ในชีต -> หัวข้อใหญ่บนหน้าเว็บ */
+ const secOf=cat=>{const c=U(cat);
+  const key=/BASIC/.test(c)?'BASIC SKILLS':/SPECIAL/.test(c)?'SPECIAL SKILLS':/HEAD/.test(c)?'HEAD FUNCTION':/MANAGEMENT/.test(c)?'MANAGEMENT SKILLS':/LEADER|PSC/.test(c)?'LEADERSHIP PROGRAM (PSC)':'';
+  let s=D.find(x=>x[0]===key);if(!s&&key){s=[key,[]];D.push(s)}return s||D[D.length-1]};
+ /* หาหมวดตามชื่อ Group ถ้าไม่มี สร้างหมวดใหม่ใต้หัวข้อตาม Category */
+ const groupOf=(name,cat)=>{let tg=null;each(g=>{if(!tg&&U(g[0])===U(name))tg=g});
+  if(!tg){tg=[name,[]];secOf(cat)[1].push(tg)}return tg};
  (ov||[]).forEach(o=>{
-  if(o.a==='HIDE')each(g=>{g[1]=g[1].filter(r=>U(r[0])!==U(o.id))});
-  else if(o.a==='EDIT'&&o.name)each(g=>g[1].forEach(r=>{if(U(r[0])===U(o.id))r[1]=o.name}));
-  else if(o.a==='ADD'&&o.name&&o.group&&!has(o.id)){let tg=null;each(g=>{if(!tg&&U(g[0])===U(o.group))tg=g});if(tg)tg[1].push([o.id,o.name,0])}
+  if(!eds&&edsOnly(o)){const h=find(o.id);if(h)h[0][1].splice(h[1],1);return}
+  if(o.a==='HIDE'){each(g=>{g[1]=g[1].filter(r=>U(r[0])!==U(o.id))})}
+  else if(o.a==='EDIT'){const h=find(o.id);if(!h)return;const row=h[0][1][h[1]];if(o.name)row[1]=o.name;
+   if(o.group&&U(h[0][0])!==U(o.group)){h[0][1].splice(h[1],1);groupOf(o.group,o.cat)[1].push(row)}}
+  else if(o.a==='ADD'&&o.name){const h=find(o.id);
+   if(h){if(o.group&&U(h[0][0])!==U(o.group)){const row=h[0][1].splice(h[1],1)[0];groupOf(o.group,o.cat)[1].push(row)}}
+   else if(o.group)groupOf(o.group,o.cat)[1].push([o.id,o.name,0])}
  });
  return D.map(([s,gs])=>[s,gs.filter(g=>g[1].length)]).filter(s=>s[1].length);
 }
+
 const $=id=>document.getElementById(id);let st='all',emp={...EMP['000065056'],code:'000065056'};
 const fmt=t=>{const l=t.toLowerCase().replace(/\bvip\b/,'VIP');return l.charAt(0).toUpperCase()+l.slice(1)};
 const SEC_TITLE={'HEAD FUNCTION':'HEAD BY FUNCTION'};
